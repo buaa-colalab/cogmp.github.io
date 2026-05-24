@@ -1343,86 +1343,6 @@ function setupEnhancedTables() {
   });
 }
 
-function setupReferenceSidebar(references) {
-  const mobile = document.querySelector("[data-reference-mobile]");
-  const notes = Array.from(document.querySelectorAll("[data-reference-note]"));
-  const refs = Array.isArray(references) ? references : [];
-  if (refs.length === 0) {
-    if (mobile) {
-      mobile.hidden = true;
-    }
-    notes.forEach((note) => {
-      note.hidden = true;
-    });
-    return;
-  }
-
-  const inlineRefs = Array.from(document.querySelectorAll(".inline-ref[data-ref]"));
-  const firstInlineByRef = new Map();
-  inlineRefs.forEach((link) => {
-    const refId = link.dataset.ref;
-    if (!firstInlineByRef.has(refId)) {
-      firstInlineByRef.set(refId, link);
-      link.id = link.id || `${refId}-source`;
-    }
-  });
-
-  function renderReference(ref, compact = false, idSuffix = "") {
-    const source = firstInlineByRef.get(ref.id);
-    const sourceHref = source ? `#${source.id}` : "#";
-    const itemId = compact ? `${ref.id}-mobile` : idSuffix ? `${ref.id}-${idSuffix}` : ref.id;
-    return `
-      <article class="reference-item" id="${escapeHtml(itemId)}" data-reference-item="${escapeHtml(ref.id)}">
-        <a class="reference-back" href="${sourceHref}" data-reference-back="${escapeHtml(ref.id)}">${escapeHtml(ref.label || "")}</a>
-        <div>
-          <a class="reference-title" href="${escapeHtml(ref.url || "#")}" target="_blank" rel="noopener">${escapeHtml(ref.title || "Untitled reference")}</a>
-          <p>${escapeHtml(ref.authors || "")}${ref.venue ? `. ${escapeHtml(ref.venue)}` : ""}${ref.year ? `, ${escapeHtml(ref.year)}` : ""}</p>
-          ${compact ? "" : `<a class="reference-url" href="${escapeHtml(ref.url || "#")}" target="_blank" rel="noopener">${escapeHtml(ref.url || "")}</a>`}
-        </div>
-      </article>
-    `;
-  }
-
-  notes.forEach((note, noteIndex) => {
-    const ref = refs.find((item) => item.id === note.dataset.referenceNote);
-    if (!ref) {
-      note.hidden = true;
-      return;
-    }
-    note.innerHTML = `
-      <div class="reference-sidebar-card">
-        <span class="reference-sidebar-kicker">Reference</span>
-        ${renderReference(ref, false, `note-${noteIndex + 1}`)}
-      </div>
-    `;
-  });
-
-  if (mobile) {
-    mobile.innerHTML = `
-      <h3>References</h3>
-      ${refs.map((ref) => renderReference(ref, true)).join("")}
-    `;
-  }
-
-  function setActiveReference(refId) {
-    Array.from(document.querySelectorAll("[data-reference-item]")).forEach((item) => {
-      item.classList.toggle("is-active", item.dataset.referenceItem === refId);
-    });
-  }
-
-  inlineRefs.forEach((link) => {
-    link.addEventListener("click", () => {
-      setActiveReference(link.dataset.ref);
-    });
-  });
-
-  Array.from(document.querySelectorAll("[data-reference-back]")).forEach((link) => {
-    link.addEventListener("click", () => {
-      setActiveReference(link.dataset.referenceBack);
-    });
-  });
-}
-
 function setupFooter(footerConfig = {}) {
   const footer = document.querySelector("[data-footer-copy]");
   if (!footer) {
@@ -1445,8 +1365,7 @@ window.ProjectPage = {
   setupDataPieChart,
   setupEnhancedTables,
   setupAutoplayCarousel,
-  setupMediaPreviewModal,
-  setupReferenceSidebar
+  setupMediaPreviewModal
 };
 
 const config = getProjectConfig();
@@ -1463,7 +1382,6 @@ setupVerticalCharts(config.verticalCharts);
 setupDataPieChart(config.dataPie);
 setupDemoGallery();
 setupEnhancedTables();
-setupReferenceSidebar(config.references);
 setupFooter(config.footer);
 window.addEventListener("pageshow", resetPageToHero);
 
